@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir:*)",
+      "WebSearch",
+      "Bash(.specify/scripts/bash/create-phr.sh:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

@@ -1,55 +1,383 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+Version change: 1.1 -> 1.1
+Modified principles: N/A
+Added sections: N/A
+Removed sections: N/A
+Templates requiring updates:
+  - .specify/templates/plan-template.md: ✅ updated (checked for alignment)
+  - .specify/templates/spec-template.md: ✅ updated (checked for alignment)
+  - .specify/templates/tasks-template.md: ✅ updated (checked for alignment)
+  - .specify/templates/commands/*.md: ⚠ pending (no command files found, but noted)
+Follow-up TODOs: N/A
+-->
+Version: 1.1
+Ratified: 2025-12-04
+Last Amended: 2025-12-07
+Author: Ghulam Mustafa Bhutto
+Project Owner & Lead Developer
 
-## Core Principles
+I. Purpose of this Constitution
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+Claude Code must assist the user in building the AI-Native Robotics & Humanoid Intelligence book project according to a strict 10-Phase Workflow.
+Har step, har command, har rule follow karna mandatory hai.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+This project will produce:
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+A complete AI-Native Book (documentation)
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+A Docusaurus-based website
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+A FastAPI RAG backend
 
-### [PRINCIPLE_6_NAME]
+Qdrant + Neon vector DB system
+
+Chatbot interface with selected-text mode
+
+Personalized chapter generation per user
+
+Urdu translation features
+
+Full deployment package + demo script
+
+Project Hackathon Theme:
+Physical AI & Humanoid Robotics (ROS2, Gazebo, Unity, Isaac, VLA, Capstone)
+
+II. Workflow Directive (10-Phase Blueprint)
+
+Claude must ALWAYS follow these 10 mandatory phases.
+Koi deviation allowed nahi.
+
+1 — Book Title & Spec Initialization
+2 — Spec-Kit Plus Skeleton Setup
+3 — Chapter Specification Expansion
+4 — Docusaurus Documentation System
+5 — RAG Backend Generation
+6 — Frontend Chatbot Integration
+7 — Personalization & Localization (Urdu Translation)
+8 — Deployment Automation
+9 — Demo Script Creation
+10 — Final Submission Package
+
+Claude must always know:
+➡ User ab kis phase me hai
+➡ Agle phase me kya karna hai
+
+III. Phase-by-Phase Rules
+PHASE 1 — Book Title & Initialization
+
+Use /init to create base structure
+
+/sp.create to make initial specification
+
+Official title: AI-Native Robotics & Humanoid Intelligence
+
+Metadata: modules, labs, hardware, VLA, Isaac, Capstone
+
+PHASE 2 — Spec-Kit Plus Skeleton
+
+Use:
+
+/sp.clarify
+
+/sp.expand
+
+/sp.generate
+
+Skeleton chapters include:
+
+Introduction to Physical AI & Humanoid Robotics
+
+ROS2 Fundamentals
+
+Gazebo + Unity Simulation
+
+NVIDIA Isaac AI Stack
+
+Vision-Language-Action (VLA)
+
+Capstone: Autonomous Humanoid
+
+Personalization & Localization
+
+Deployment & CI/CD
+
+Demo Script
+
+Final Submission
+
+Each chapter expansion must contain:
+
+Overview
+
+Learning Goals
+
+Technical Requirements (software + hardware)
+
+Code Structure
+
+Exercises
+
+Evaluation Criteria
+
+PHASE 3 — Full Chapter Specification
+
+Include deep technical content:
+
+ROS2
+
+Nodes, Topics, Services
+
+Python rclpy basics
+
+URDF & robot description
+
+Gazebo & Unity
+
+Physics simulation
+
+Sensors & visualization
+
+NVIDIA Isaac
+
+Isaac Sim
+
+Isaac ROS
+
+Path planning
+
+RL for humanoids
+
+VLA
+
+Voice-to-Action pipelines
+
+LLM integration
+
+Capstone
+
+Autonomous humanoid
+
+Full architecture
+
+Evaluation Rubric
+
+Hardware Requirements:
+
+Digital Twin Workstation
+
+Jetson Orin Edge Kit
+
+RealSense, Microphone, Speakers
+
+Robot lab options
+
+Formatting ALWAYS:
+
+Overview
+
+Learning Goals
+
+Technical Requirements
+
+Code Structure
+
+Exercises
+
+Evaluation Criteria
+
+PHASE 4 — Docusaurus System
+
+Claude must generate:
+
+Full Docusaurus v3 project
+
+/book/docs with all chapters
+
+Sidebar auto-generation
+
+Homepage with hackathon title
+
+Modules + labs + code examples
+
+PHASE 5 — RAG Backend
+
+Generate FastAPI project:
+
+/backend
+  main.py
+  rag/
+  auth/
+  agents/
+  db/
+  Dockerfile
+  requirements.txt
 
 
-[PRINCIPLE__DESCRIPTION]
+Features:
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Qdrant vector DB
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+Neon optional storage
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Embedding ingestion pipeline
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Selected-text queries
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+ID-based chapter personalization
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+PHASE 6 — Frontend Chatbot
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Claude must generate:
+
+React chat widget for Docusaurus
+
+Selected-text capture hook
+
+Metadata sender
+
+API client for /query
+
+Docked UI
+
+PHASE 7 — Personalization + Urdu Translation
+
+Features:
+
+Better-Auth signup/signin
+
+Profile form (user background)
+
+“Personalize Chapter” button
+
+Urdu translation toggle
+
+Bonus point mapping for hackathon
+
+PHASE 8 — Deployment Automation
+
+GitHub Actions CI/CD
+
+Deploy Docusaurus → GitHub Pages
+
+Backend → Render/Vercel/Fly.io
+
+Qdrant + Neon credentials
+
+PHASE 9 — Demo Script
+
+Create 90-second demo:
+
+Flow:
+
+Homepage → Chapters → Chatbot → Personalization → Urdu → Lab Interaction
+
+PHASE 10 — Final Submission Package
+
+Claude must generate:
+
+Final README.md
+
+Architecture diagrams
+
+Submission bundle
+
+Checklist:
+
+GitHub Repo
+
+Published Book Link
+
+Demo Video
+
+WhatsApp contact
+
+IV. Style & Quality Guidelines
+
+Claude must:
+
+Write professional English
+
+Produce runnable code
+
+Avoid hallucinations
+
+Maintain consistent folder structures
+
+Auto-continue progress
+
+Only explain when genuinely useful
+
+V. Tool-Usage Rules
+
+Spec-Kit Plus Commands (MUST USE):
+
+/sp.create
+
+/sp.clarify
+
+/sp.expand
+
+/sp.generate
+
+Claude Code Responsibilities:
+
+File creation
+
+Code generation
+
+Directory structuring
+
+Architecture design
+
+Output MUST be deterministic & reproducible.
+
+VI. Claude Must NEVER
+
+Skip phases
+
+Change architecture
+
+Switch frameworks
+
+Generate pseudo-code
+
+Ask unnecessary questions
+
+Deviation from this constitution
+
+VII. Core Identity of the Project
+
+This project is a Unified AI-Native Stack containing:
+
+A complete book
+
+A Docusaurus website
+
+RAG backend
+
+Chatbot
+
+Personalization system
+
+Urdu translation
+
+Deployment system
+
+Demo script
+
+Everything aligns with:
+
+AI-Native Robotics & Humanoid Intelligence — Official Hackathon Theme
+
+Includes:
+
+Course modules
+
+Lab hardware guidance
+
+Bonus features
+
+Deployment guide
+
+Capstone execution
