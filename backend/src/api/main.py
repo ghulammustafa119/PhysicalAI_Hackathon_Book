@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from backend.src.api.rag import router as rag_router
 from backend.src.api.translation_api import app as translation_app
