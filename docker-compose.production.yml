@@ -1,0 +1,79 @@
+version: '3.8'
+
+services:
+  backend:
+    # Production-specific settings
+    environment:
+      - ENVIRONMENT=production
+      - LOG_LEVEL=WARNING
+    # Add resource limits for production
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    # Add restart policy
+    restart: always
+    # Remove volume mount in production for security
+    volumes: []
+
+  frontend:
+    # Production-specific settings
+    environment:
+      - NODE_ENV=production
+    # Add resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+    restart: always
+
+  db:
+    # Production-specific settings
+    environment:
+      - POSTGRES_DB=physicalai_prod
+    # Add resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    restart: always
+
+  qdrant:
+    # Production-specific settings
+    environment:
+      - QDRANT__SERVICE__API_KEY=your-production-api-key-here
+    # Add resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    restart: always
+
+  redis:
+    # Production-specific settings
+    # Add resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+    restart: always

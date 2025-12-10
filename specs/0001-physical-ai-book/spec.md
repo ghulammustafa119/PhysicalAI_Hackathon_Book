@@ -64,6 +64,11 @@ A user wants to personalize their learning experience, potentially by tailoring 
 - **FR-002**: System MUST display detailed descriptions of lab hardware requirements.
 - **FR-003**: System MUST support personalization of content based on user preferences.
 - **FR-004**: System MUST offer a full Urdu translation for all chapter content.
+- **FR-007**: System MUST be deployed using Docusaurus in `frontend/` directory for documentation website.
+- **FR-004.1**: System MUST implement AI-powered translation service using OpenAI/Anthropic API for accurate Urdu translations.
+- **FR-004.2**: System MUST provide a toggle UI component for users to switch between English and Urdu content.
+- **FR-004.3**: System MUST cache translated content to optimize performance and reduce API costs.
+- **FR-004.4**: System MUST handle RTL (right-to-left) text rendering for Urdu content appropriately.
 - **FR-005**: System MUST integrate content covering ROS2, Gazebo, Unity, NVIDIA Isaac, VLA, and Capstone projects.
 - **FR-006**: System MUST allow users to search for specific topics within the textbook content, supporting both keyword and semantic search capabilities.
 

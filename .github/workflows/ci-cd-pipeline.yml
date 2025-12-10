@@ -1,0 +1,245 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  frontend-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    strategy:
+      matrix:
+        node-version: [20.x]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+        cache-dependency-path: 'frontend/package-lock.json'
+
+    - name: Cache node modules
+      id: cache-node-modules
+      uses: actions/cache@v4
+      with:
+        path: frontend/node_modules
+        key: ${{ runner.os }}-node-modules-${{ hashFiles('frontend/package-lock.json') }}
+        restore-keys: |
+          ${{ runner.os }}-node-modules-
+
+    - name: Install frontend dependencies
+      if: steps.cache-node-modules.outputs.cache-hit != 'true'
+      run: |
+        cd frontend
+        npm ci
+
+    - name: Run frontend linting
+      run: |
+        cd frontend
+        npm run typecheck
+        # Add ESLint if configured
+        if [ -f .eslintrc.js ] || [ -f .eslintrc.json ]; then
+          npx eslint src/ --ext .ts,.tsx,.js,.jsx
+        fi
+
+    - name: Run frontend tests
+      run: |
+        cd frontend
+        npm test -- --passWithNoTests
+      continue-on-error: false
+
+    - name: Build frontend
+      run: |
+        cd frontend
+        npm run build
+      continue-on-error: false
+
+  backend-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    strategy:
+      matrix:
+        python-version: [3.11]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+        cache: 'pip'
+        cache-dependency-path: 'backend/requirements.txt'
+
+    - name: Cache Python dependencies
+      id: cache-python-deps
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('backend/requirements.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
+
+    - name: Install Python dependencies
+      run: |
+        cd backend
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pytest-cov
+        if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
+        if [ -f requirements-test.txt ]; then pip install -r requirements-test.txt; fi
+
+    - name: Run backend linting
+      run: |
+        cd backend
+        pip install flake8 black mypy
+        # Lint with flake8
+        flake8 src/ --count --select=E9,F63,F7,F82 --show-source --statistics
+        flake8 src/ --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+        # Format check with black
+        black --check src/
+        # Type check with mypy
+        mypy src/ --ignore-missing-imports || echo "Type checking completed with warnings"
+
+    - name: Run backend tests
+      run: |
+        cd backend
+        python -m pytest tests/ -v --cov=src --cov-report=xml --cov-report=html
+      continue-on-error: false
+      timeout-minutes: 10
+
+    - name: Upload coverage reports
+      uses: actions/upload-artifact@v4
+      with:
+        name: backend-coverage-report
+        path: backend/htmlcov/
+
+    - name: Build backend (install dependencies)
+      run: |
+        cd backend
+        pip install .
+
+  deploy-preview:
+    needs: [frontend-tests, backend-tests]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Deploy preview (frontend only for PRs)
+      run: |
+        echo "Deploying preview for PR #${{ github.event.number }}"
+        # In a real scenario, you would deploy to a preview environment here
+        # For example, using Vercel, Netlify, or GitHub Pages
+
+  deploy-production:
+    needs: [frontend-tests, backend-tests]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment: production
+    concurrency: production
+
+    strategy:
+      fail-fast: false
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20.x'
+        cache: 'npm'
+        cache-dependency-path: 'frontend/package-lock.json'
+
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+        cache-dependency-path: 'backend/requirements.txt'
+
+    - name: Cache node modules
+      id: cache-frontend-deps
+      uses: actions/cache@v4
+      with:
+        path: frontend/node_modules
+        key: ${{ runner.os }}-frontend-deps-${{ hashFiles('frontend/package-lock.json') }}
+
+    - name: Cache Python dependencies
+      id: cache-backend-deps
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-backend-deps-${{ hashFiles('backend/requirements.txt') }}
+
+    - name: Build frontend for production
+      run: |
+        cd frontend
+        npm ci
+        npm run build
+      timeout-minutes: 15
+
+    - name: Build backend for production
+      run: |
+        cd backend
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+      timeout-minutes: 10
+
+    - name: Build backend Docker image
+      run: |
+        cd backend
+        docker build -t backend-app:${{ github.sha }} .
+        docker tag backend-app:${{ github.sha }} backend-app:latest
+      timeout-minutes: 15
+      continue-on-error: true  # Don't fail the entire job if Docker build fails
+
+    - name: Deploy to production
+      env:
+        DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+        CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      run: |
+        echo "Deploying to production environment"
+
+        # Deploy frontend (example for S3)
+        if [ "${{ secrets.AWS_ACCESS_KEY_ID }}" != "" ]; then
+          echo "Deploying frontend to S3..."
+          aws s3 sync frontend/build s3://your-frontend-bucket-name --delete
+          aws cloudfront create-invalidation --distribution-id YOUR_DISTRIBUTION_ID --paths "/*"
+        fi
+
+        # Deploy backend (example for container registry)
+        if [ "${{ secrets.DOCKER_USERNAME }}" != "" ]; then
+          echo "Pushing Docker image to registry..."
+          echo ${{ secrets.DOCKER_PASSWORD }} | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
+          docker tag backend-app:${{ github.sha }} ${{ secrets.DOCKER_USERNAME }}/backend-app:${{ github.sha }}
+          docker push ${{ secrets.DOCKER_USERNAME }}/backend-app:${{ github.sha }}
+          docker tag backend-app:${{ github.sha }} ${{ secrets.DOCKER_USERNAME }}/backend-app:latest
+          docker push ${{ secrets.DOCKER_USERNAME }}/backend-app:latest
+        fi
+
+        # Example for Heroku deployment
+        if [ "${{ secrets.HEROKU_API_KEY }}" != "" ]; then
+          echo "Deploying to Heroku..."
+          git remote add heroku https://api.heroku.com/v1/apps/your-app-name
+          git push heroku main -f
+        fi
+      timeout-minutes: 20
+      retry: 2  # Retry deployment up to 2 times if it fails

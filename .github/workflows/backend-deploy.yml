@@ -1,0 +1,121 @@
+name: Backend Deployment
+
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**', '!.github/**']
+
+jobs:
+  backend-deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency: backend-deployment
+
+    strategy:
+      fail-fast: false
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+        cache-dependency-path: 'backend/requirements.txt'
+
+    - name: Cache Python dependencies
+      id: cache-python-deps
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('backend/requirements.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
+
+    - name: Install backend dependencies
+      run: |
+        cd backend
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+      timeout-minutes: 10
+
+    - name: Run backend tests
+      run: |
+        cd backend
+        python -m pytest tests/ -v
+      continue-on-error: false
+      timeout-minutes: 15
+
+    - name: Run security scan
+      run: |
+        cd backend
+        pip install bandit safety
+        # Run Bandit security scanner
+        bandit -r src/ -ll
+        # Run Safety to check for vulnerable packages
+        safety check
+      continue-on-error: true
+
+    - name: Build backend Docker image
+      run: |
+        cd backend
+        docker build -t backend-app:${{ github.sha }} .
+        docker tag backend-app:${{ github.sha }} backend-app:latest
+      env:
+        DOCKER_BUILDKIT: 1
+      timeout-minutes: 15
+      continue-on-error: false
+
+    - name: Run container security scan
+      run: |
+        docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy image backend-app:${{ github.sha }}
+      continue-on-error: true
+
+    - name: Deploy backend
+      env:
+        DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+        DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+        AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+      run: |
+        echo "Deploying backend to production server"
+
+        # Push to Docker registry if configured
+        if [ "${{ secrets.DOCKER_USERNAME }}" != "" ]; then
+          echo "Pushing Docker image to registry..."
+          echo ${{ secrets.DOCKER_PASSWORD }} | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
+          docker tag backend-app:${{ github.sha }} ${{ secrets.DOCKER_USERNAME }}/backend-app:${{ github.sha }}
+          docker push ${{ secrets.DOCKER_USERNAME }}/backend-app:${{ github.sha }}
+          docker tag backend-app:${{ github.sha }} ${{ secrets.DOCKER_USERNAME }}/backend-app:latest
+          docker push ${{ secrets.DOCKER_USERNAME }}/backend-app:latest
+        fi
+
+        # Deploy to AWS ECS if configured
+        if [ "${{ secrets.AWS_ACCESS_KEY_ID }}" != "" ]; then
+          echo "Deploying to AWS ECS..."
+          # Configure AWS CLI
+          aws configure set aws_access_key_id ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws configure set aws_secret_access_key ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws configure set region ${{ secrets.AWS_REGION }}
+
+          # Push image to ECR (example)
+          # aws ecr get-login-password --region ${{ secrets.AWS_REGION }} | docker login --username AWS --password-stdin ${{ secrets.AWS_ECR_REGISTRY }}
+          # docker tag backend-app:${{ github.sha }} ${{ secrets.AWS_ECR_REGISTRY }}/backend-app:${{ github.sha }}
+          # docker push ${{ secrets.AWS_ECR_REGISTRY }}/backend-app:${{ github.sha }}
+        fi
+
+        # Deploy to Heroku if configured
+        if [ "${{ secrets.HEROKU_API_KEY }}" != "" ]; then
+          echo "Deploying to Heroku..."
+          # Install Heroku CLI and deploy
+          curl https://cli-assets.heroku.com/install.sh | sh
+          heroku container:login
+          heroku container:push web -a ${{ secrets.HEROKU_APP_NAME }}
+          heroku container:release web -a ${{ secrets.HEROKU_APP_NAME }}
+        fi
+      timeout-minutes: 25
+      retry: 2  # Retry deployment up to 2 times if it fails

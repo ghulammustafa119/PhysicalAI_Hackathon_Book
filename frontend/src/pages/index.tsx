@@ -33,8 +33,8 @@ export default function Home(): ReactNode {
   const {siteConfig} = useDocusaurusContext();
   return (
     <Layout
-      title={`AI-Native Robotics & Humanoid Intelligence`}
-      description="The Official Book on AI-Native Robotics and Humanoid Intelligence">
+      title={`Physical AI Book`}
+      description="A comprehensive guide exploring the intersection of artificial intelligence and physical systems">
       <HomepageHeader />
       <main>
         <HomepageFeatures />

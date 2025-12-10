@@ -1,0 +1,154 @@
+name: Lint and Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    strategy:
+      matrix:
+        node-version: [20.x]
+        python-version: [3.11]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    # Frontend linting and testing
+    - name: Setup Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+        cache-dependency-path: 'frontend/package-lock.json'
+
+    - name: Cache node modules
+      id: cache-frontend-deps
+      uses: actions/cache@v4
+      with:
+        path: frontend/node_modules
+        key: ${{ runner.os }}-frontend-deps-${{ hashFiles('frontend/package-lock.json') }}
+        restore-keys: |
+          ${{ runner.os }}-frontend-deps-
+
+    - name: Install frontend dependencies
+      if: steps.cache-frontend-deps.outputs.cache-hit != 'true'
+      run: |
+        cd frontend
+        npm ci
+
+    - name: Frontend linting
+      run: |
+        cd frontend
+        # Check if ESLint is configured
+        if [ -f .eslintrc.js ] || [ -f .eslintrc.json ] || [ -f .eslintrc.yml ]; then
+          echo "Running ESLint..."
+          npx eslint src/ --ext .ts,.tsx,.js,.jsx --max-warnings 0
+        else
+          echo "ESLint not configured, installing and running with defaults..."
+          npm install --save-dev eslint @eslint/js
+          npx eslint --init
+        fi
+
+        # Run type checking
+        npm run typecheck
+
+        # Run prettier check if configured
+        if command -v npx &> /dev/null && [ -f package.json ] && npm list prettier &> /dev/null; then
+          npx prettier --check src/ --ext .ts,.tsx,.js,.jsx,.css,.md
+        fi
+      timeout-minutes: 10
+      continue-on-error: false
+
+    - name: Frontend tests
+      run: |
+        cd frontend
+        npm test -- --coverage --passWithNoTests
+      timeout-minutes: 15
+      continue-on-error: false
+
+    # Backend linting and testing
+    - name: Setup Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+        cache: 'pip'
+        cache-dependency-path: 'backend/requirements.txt'
+
+    - name: Cache Python dependencies
+      id: cache-python-deps
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-python-deps-${{ hashFiles('backend/requirements.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-python-deps-
+
+    - name: Install Python dependencies
+      run: |
+        cd backend
+        python -m pip install --upgrade pip
+        pip install flake8 black mypy pytest pytest-cov
+        pip install -r requirements.txt
+      timeout-minutes: 10
+
+    - name: Backend linting
+      run: |
+        cd backend
+        # Run flake8
+        echo "Running flake8..."
+        flake8 src/ --count --select=E9,F63,F7,F82 --show-source --statistics
+        flake8 src/ --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+
+        # Run black formatting check
+        echo "Running black check..."
+        black --check src/
+
+        # Run mypy type checking
+        echo "Running mypy..."
+        mypy src/ --ignore-missing-imports --package backend || echo "Type checking completed with warnings"
+      timeout-minutes: 10
+      continue-on-error: false
+
+    - name: Backend tests
+      run: |
+        cd backend
+        python -m pytest tests/ -v --cov=src --cov-report=term-missing
+      timeout-minutes: 15
+      continue-on-error: false
+
+    # Security scanning
+    - name: Security scan (Python)
+      run: |
+        cd backend
+        pip install bandit safety
+        # Run Bandit security scanner
+        bandit -r src/ -ll
+        # Run Safety to check for vulnerable packages
+        safety check
+      timeout-minutes: 10
+      continue-on-error: true
+
+    - name: Security scan (JavaScript)
+      run: |
+        cd frontend
+        # Run npm audit to check for security vulnerabilities
+        npm audit --audit-level moderate
+      timeout-minutes: 5
+      continue-on-error: true
+
+    - name: Upload test results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: test-results-${{ matrix.node-version }}-${{ matrix.python-version }}
+        path: |
+          frontend/coverage/
+          backend/htmlcov/
+          backend/coverage.xml

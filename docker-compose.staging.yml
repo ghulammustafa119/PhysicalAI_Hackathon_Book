@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  backend:
+    # Staging-specific settings
+    environment:
+      - ENVIRONMENT=staging
+      - LOG_LEVEL=INFO
+    # Add resource limits for staging
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    restart: always
+
+  frontend:
+    # Staging-specific settings
+    environment:
+      - NODE_ENV=production
+    # Add resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          cpus: '0.1'
+          memory: 64M
+    restart: always
+
+  db:
+    # Staging-specific settings
+    environment:
+      - POSTGRES_DB=physicalai_staging
+    # Add resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+    restart: always
+
+  qdrant:
+    # Staging-specific settings
+    environment:
+      - QDRANT__SERVICE__API_KEY=your-staging-api-key-here
+    # Add resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+    restart: always
+
+  redis:
+    # Staging-specific settings
+    # Add resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 256M
+        reservations:
+          cpus: '0.1'
+          memory: 64M
+    restart: always

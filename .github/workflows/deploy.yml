@@ -1,0 +1,133 @@
+name: Deploy to Environments
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18.x]
+        python-version: [3.11]
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Set up Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+
+    - name: Install backend dependencies
+      run: |
+        cd backend
+        pip install -r requirements.txt
+        pip install pytest pytest-cov
+
+    - name: Install frontend dependencies
+      run: |
+        cd frontend
+        npm ci
+
+    - name: Run backend tests
+      run: |
+        cd backend
+        python -m pytest tests/ -v --cov=src
+
+    - name: Run frontend tests
+      run: |
+        cd frontend
+        npm test -- --passWithNoTests
+
+    - name: Run frontend build
+      run: |
+        cd frontend
+        npm run build
+
+  deploy-staging:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/main'
+    environment: staging
+    env:
+      ENVIRONMENT: staging
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Docker
+      uses: docker/setup-docker-action@v3
+
+    - name: Set up Docker Compose
+      uses: docker/setup-docker-compose-action@v3
+
+    - name: Create environment file
+      run: |
+        touch staging.env
+        echo "POSTGRES_DB=${{ secrets.POSTGRES_DB }}" >> staging.env
+        echo "POSTGRES_USER=${{ secrets.POSTGRES_USER }}" >> staging.env
+        echo "POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}" >> staging.env
+        echo "DATABASE_URL=${{ secrets.DATABASE_URL }}" >> staging.env
+        echo "QDRANT_URL=${{ secrets.QDRANT_URL }}" >> staging.env
+        echo "REDIS_URL=${{ secrets.REDIS_URL }}" >> staging.env
+        echo "SECRET_KEY=${{ secrets.SECRET_KEY }}" >> staging.env
+
+    - name: Deploy to staging
+      run: |
+        ./deploy.sh --environment staging --skip-tests
+
+    - name: Run health checks
+      run: |
+        sleep 30
+        curl -f http://localhost:8000/health || exit 1
+        curl -f http://localhost:3000/ || exit 1
+
+  deploy-production:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    env:
+      ENVIRONMENT: production
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Docker
+      uses: docker/setup-docker-action@v3
+
+    - name: Set up Docker Compose
+      uses: docker/setup-docker-compose-action@v3
+
+    - name: Create environment file
+      run: |
+        touch production.env
+        echo "POSTGRES_DB=${{ secrets.POSTGRES_DB }}" >> production.env
+        echo "POSTGRES_USER=${{ secrets.POSTGRES_USER }}" >> production.env
+        echo "POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}" >> production.env
+        echo "DATABASE_URL=${{ secrets.DATABASE_URL }}" >> production.env
+        echo "QDRANT_URL=${{ secrets.QDRANT_URL }}" >> production.env
+        echo "REDIS_URL=${{ secrets.REDIS_URL }}" >> production.env
+        echo "SECRET_KEY=${{ secrets.SECRET_KEY }}" >> production.env
+
+    - name: Deploy to production
+      run: |
+        ./deploy.sh --environment production --skip-tests
+
+    - name: Run health checks
+      run: |
+        sleep 30
+        curl -f http://localhost:8000/health || exit 1
+        curl -f http://localhost:3000/ || exit 1

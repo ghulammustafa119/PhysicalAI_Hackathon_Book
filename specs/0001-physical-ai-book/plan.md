@@ -79,8 +79,8 @@ backend/
 └── Dockerfile
 └── requirements.txt
 
-book/ (Docusaurus project)
-├── docusaurus.config.js
+frontend/ (Docusaurus project)
+├── docusaurus.config.ts
 ├── src/
 │   ├── pages/
 │   │   └── index.js   # Custom homepage
@@ -93,10 +93,10 @@ book/ (Docusaurus project)
 ├── blog/
 ├── static/
 └── package.json
-└── yarn.lock
+└── tsconfig.json
 ```
 
-**Structure Decision**: The project will adopt a `backend/` and `book/` (frontend) application structure, aligning with the "Web application" option and the explicit requirements in the Constitution for Docusaurus and FastAPI. The `book/` directory will house the Docusaurus project, while `backend/` will contain the FastAPI application and its modules (rag, auth, agents, db). This separation ensures clear responsibilities and facilitates independent development and deployment of the documentation website and the RAG/personalization backend.
+**Structure Decision**: The project will adopt a `backend/` and `frontend/` application structure, aligning with the "Web application" option and the explicit requirements in the Constitution for Docusaurus and FastAPI. The `frontend/` directory will house the Docusaurus project, while `backend/` will contain the FastAPI application and its modules (rag, auth, agents, db). This separation ensures clear responsibilities and facilitates independent development and deployment of the documentation website and the RAG/personalization backend.
 
 ## Complexity Tracking
 
