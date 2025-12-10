@@ -1,4 +1,4 @@
-# AI-Native Robotics & Humanoid Intelligence: An Interactive Book
+# AI-Native Robotics & Humanoid Intelligence: An Interactive Book - Hackathon Submission
 
 This project is a submission for the Physical AI Hackathon. It is an interactive digital book that leverages a RAG-based AI chatbot to provide a dynamic and personalized learning experience.
 
