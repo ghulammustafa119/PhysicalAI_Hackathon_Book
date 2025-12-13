@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from backend.src.api.rag import router as rag_router
+from backend.src.api.search import router as search_router
 from backend.src.api.translation_api import app as translation_app
 from backend.src.api.personalization_api import app as personalization_app
 from backend.src.api.error_handlers import setup_error_handlers
@@ -21,6 +22,9 @@ app.add_middleware(
 
 # Include RAG router
 app.include_router(rag_router, prefix="/rag", tags=["rag"])
+
+# Include search router
+app.include_router(search_router)
 
 # Include translation API
 app.mount("/translation", translation_app)

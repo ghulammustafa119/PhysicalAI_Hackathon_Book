@@ -4,7 +4,7 @@
 - [x] **Project Name**: AI-Native Robotics & Humanoid Intelligence: An Interactive Book
 - [x] **Repository**: https://github.com/ghulammustafa119/PhysicalAI_Hackathon_Book
 - [x] **Developer**: Ghulam Mustafa
-- [x] **Contact**: +92-310-2847443 (WhatsApp), ghulammustafa119@gmail.com
+- [x] **Contact**: +92-315-2628009 (WhatsApp), ghulammustafa119@gmail.com
 
 ## Core Features Implementation Status
 

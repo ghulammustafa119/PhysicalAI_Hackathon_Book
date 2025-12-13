@@ -1,8 +1,8 @@
 import {Config} from '@docusaurus/types';
 
 const config: Config = {
-  title: "Physical AI Book",
-  tagline: "Exploring the Intersection of Artificial Intelligence and Physical Systems",
+  title: "AI-Native Robotics & Humanoid Intelligence",
+  tagline: "Developing the Future of Physical AI",
   favicon: "img/favicon.ico",
 
   url: "https://ghulammustafa119.github.io",

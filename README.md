@@ -1,126 +1,226 @@
-# AI-Native Robotics & Humanoid Intelligence: An Interactive Book - Hackathon Submission
+**AI-Native Robotics & Humanoid Intelligence Interactive Learning Platform**
+The Physical AI Hackathon. It is an interactive digital book that leverages a RAG-based AI chatbot to provide a dynamic and personalized learning experience on AI-native robotics and humanoid intelligence.
+---
 
-This project is a submission for the Physical AI Hackathon. It is an interactive digital book that leverages a RAG-based AI chatbot to provide a dynamic and personalized learning experience.
+## 🧠 Project Overview
 
-## Project Vision
+The **PhysicalAI Book** is a full-stack web application featuring:
 
-The goal is to transform traditional, passive reading into an active dialogue. Readers can not only study comprehensive chapters on AI-native robotics but also interact with an intelligent chatbot to get instant, context-aware explanations of complex topics. This creates a powerful, personalized learning environment that adapts to the user's level of understanding.
+- **Frontend**: Docusaurus-based interactive book with AI chatbot integration
+- **Backend**: FastAPI server with RAG (Retrieval-Augmented Generation) pipeline
+- **Database**: Qdrant vector database for semantic search and content retrieval
+- **AI Integration**: Context-aware chatbot for personalized learning
+- **Multilingual Support**: Urdu/English translation capabilities
+- **Interactive Features**: Text selection hooks, personalization system, lab simulations
+---
 
-## Architecture
+## 🏗️ Architecture
 
-The project is a modern web application with a decoupled frontend and backend:
+The project follows a modern, decoupled architecture:
 
-*   **Frontend:** A [Docusaurus](https://docusaurus.io/) site that serves the book's content. It is built with React, providing a fast, modern, and extensible user interface. The frontend includes a custom chatbot component for user interaction.
-*   **Backend:** A [FastAPI](https://fastapi.tiangolo.com/) server that exposes a RAG (Retrieval-Augmented Generation) API. The backend is designed to:
-    1.  Ingest the book's content into a vector database (Qdrant).
-    2.  Receive user queries from the frontend.
-    3.  Retrieve relevant passages from the vector database.
-    4.  Use a Large Language Model (LLM) to generate a coherent and contextually accurate answer.
-*   **Database:** [Qdrant](https://qdrant.tech/) is used as the vector store for efficient similarity search on the book's content embeddings.
+```
+PhysicalAI_Hackathon_Book/
+├── frontend/          # Docusaurus-based frontend (React)
+│   ├── docs/          # Book content (intro, chapters 1-12, parts 1-3)
+│   ├── src/           # Custom components, hooks, services
+│   ├── components/    # Chatbot, UI components
+│   └── pages/         # Static pages
+├── backend/           # FastAPI backend
+│   ├── api/           # API endpoints
+│   ├── config/        # Configuration including Neon PostgreSQL settings
+│   ├── models/        # Data models
+│   ├── services/      # RAG pipeline, data ingestion
+│   └── schemas/       # Pydantic schemas
+├── .specify/          # Spec-driven development artifacts
+├── specs/             # Feature specifications
+└── history/           # Prompt history records and ADRs
+```
 
-## Current Status (Hackathon Submission)
+### Tech Stack
+| Layer | Technologies |
+|-------|-------------|
+| **Frontend** | Docusaurus 3, React 19, TypeScript, CSS |
+| **Backend** | FastAPI, Python 3.11+, Pydantic |
+| **Database** | Qdrant (vector DB), Neon PostgreSQL (with Alembic migrations) |
+| **AI/ML** | RAG pipeline, semantic search |
+| **Deployment** | Docker, Docker Compose, CI/CD |
 
-This repository contains a complete, full-stack implementation of the project's vision. All planned features have been successfully implemented and integrated:
+---
 
-*   **✅ Implemented:**
-    *   **Docusaurus Site:** The book's structure is in place with 5 comprehensive chapters.
-    *   **UI/UX:** A clean, professional Docusaurus site is running.
-    *   **Book Content:** The book contains five sample chapters with placeholder text to simulate a complete book.
-    *   **Chatbot UI:** A fully functional frontend chatbot component is integrated into the site.
-    *   **RAG Backend:** FastAPI backend with complete RAG pipeline implementation.
-    *   **Vector Database:** Qdrant integration for efficient similarity search.
-    *   **Data Ingestion:** Complete pipeline for ingesting book content into the vector database.
-    *   **Selected-Text Hook:** Users can select text and get context-aware responses.
-    *   **Personalization System:** User preferences and learning goals customization.
-    *   **Urdu Translation:** Full Urdu translation capabilities for broader accessibility.
-    *   **Cloud Infrastructure:** Complete deployment infrastructure with Docker, CI/CD.
-    *   **Lab Interaction:** Simulated lab environments with humanoid robot interaction.
+## ✨ Key Features
 
-*   **🚀 Features Demonstrated:**
-    *   Real-time chatbot responses using RAG
-    *   Context-aware Q&A based on selected text
-    *   User profile and personalization settings
-    *   Urdu/English language toggle
-    *   Simulated lab environment interaction
+- **📚 Interactive Digital Book**: 12 comprehensive chapters across multiple parts
+  - Introduction to Physical AI
+  - Chapter 1-12: Core concepts and implementations
+  - Part 1-3: Progressive learning modules
 
-## Getting Started
+- **🤖 AI Chatbot Integration**:
+  - RAG-based Q&A system
+  - Context-aware responses
+  - Text selection hooks for instant explanations
 
-To run this project locally:
+- **🌍 Multilingual Support**:
+  - English and Urdu language options
+  - Dynamic translation capabilities
 
-1.  **Clone the repository:**
-    ```bash
-    git clone git@github.com:ghulammustafa119/PhysicalAI_Hackathon_Book.git
-    cd Hackathon_PhysicalAI_Book
-    ```
+- **🎯 Personalization System**:
+  - User preference management
+  - Learning goal customization
+  - Adaptive content delivery
 
-2.  **Copy environment files:**
-    ```bash
-    cp .env.example .env
-    ```
+- **🧪 Lab Simulation**:
+  - Interactive humanoid robot environments
+  - Hands-on learning experiences
 
-3.  **Run the deployment script:**
-    ```bash
-    ./deploy.sh
-    ```
+- **🔄 Full RAG Pipeline**:
+  - Content ingestion into vector database
+  - Semantic similarity search
+  - Context-aware response generation
 
-This will start all services (frontend, backend, database, vector database) using Docker Compose. The application will be available at `http://localhost:3000`.
+---
 
-## Submission Package
+## 🚀 Quick Start
 
-### GitHub Repository
-- **Repository:** [PhysicalAI_Hackathon_Book](https://github.com/ghulammustafa119/PhysicalAI_Hackathon_Book)
+### Prerequisites
+- Node.js 20+
+- Python 3.11+
+- Docker & Docker Compose
+- Git
 
-### Published Book Link
-- **Live Demo:** [Physical AI Book](https://physicalai-book.onrender.com) *(Note: Deployment may take time to initialize)*
+### 1. Clone the Repository
+```bash
+git clone https://github.com/ghulammustafa119/PhysicalAI_Hackathon_Book.git
+cd PhysicalAI_Hackathon_Book
+```
 
-### Demo Video Instructions
-- **Demo Script:** [90-Second Demo Script](demo-script.md) is included in the repository
-- **Demo Overview:** The demo showcases all major features including:
-  1. Homepage and chapter navigation (10 seconds)
-  2. Chatbot interaction with selected-text capture (20 seconds)
-  3. Personalization system (15 seconds)
-  4. Urdu translation capabilities (15 seconds)
-  5. Lab interaction/simulation (15 seconds)
-  6. Total demo time: 90 seconds
+### 2. Set Up Environment
+```bash
+# Copy environment files
+cp .env.example .env
+cp backend/.env.example backend/.env
+```
 
-### Architecture Diagrams
-- **System Architecture:** [Architecture diagrams](docs/architecture/) showing frontend, backend, and database interactions
-- **Component Diagram:** [Component diagram](docs/components/) showing the relationship between different modules
-- **Deployment Architecture:** [Deployment diagram](docs/deployment/) showing the cloud infrastructure
+### 3. Configure Neon PostgreSQL
+The project uses Neon PostgreSQL for cloud-hosted database services. To configure:
 
-### Contact Information
-- **Developer:** Ghulam Mustafa
-- **WhatsApp:** +92-310-2847443
-- **Email:** ghulammustafa119@gmail.com
+1. Create a Neon PostgreSQL account at [neon.tech](https://neon.tech)
+2. Create a new project in Neon
+3. Copy the connection string from your Neon dashboard
+4. Update the `DATABASE_URL` in `backend/.env`:
+   ```bash
+   DATABASE_URL=postgresql://username:password@ep-xxx.us-east-1.aws.neon.tech/dbname?sslmode=require
+   ```
 
-## Technical Implementation Details
+### 4. Deploy Using the Automation Script
+```bash
+# For development (default)
+./deploy.sh
 
-### Backend Features
-- **FastAPI Server:** Complete RAG implementation with document processing
-- **Vector Database:** Qdrant integration for semantic search
-- **Data Ingestion:** Pipeline for processing and storing book content
-- **API Endpoints:** Complete REST API for chatbot, personalization, and translation
+# For staging
+./deploy.sh --environment staging
 
-### Frontend Features
-- **Docusaurus Integration:** Complete book structure with 5 chapters
-- **Chatbot Component:** Interactive chat interface with context awareness
-- **Personalization UI:** User profile and preference settings
-- **Language Toggle:** Urdu/English translation interface
-- **Selected-Text Hook:** Text selection and context capture functionality
+# For production
+./deploy.sh --environment production
 
-### Cloud Infrastructure
-- **Docker:** Complete containerization of all services
-- **CI/CD Pipeline:** Automated testing and deployment workflows
-- **Multi-environment:** Development, staging, and production configurations
-- **Monitoring:** Health checks and performance monitoring
+# Force rebuild
+./deploy.sh --force-rebuild
+```
 
-## Deployment
+### 5. Manual Development Setup
+```bash
+# Terminal 1: Start backend
+cd backend
+python -m venv venv
+source venv/bin/activate  # or venv\Scripts\activate on Windows
+pip install -r requirements.txt
+uvicorn src.api.main:app --reload --port 8000
 
-The project includes comprehensive deployment automation:
+# Terminal 2: Start frontend
+cd frontend
+npm install
+npm run start
+```
 
+### 6. Access the Application
+- **Frontend**: http://localhost:3000
+- **Backend API**: http://localhost:8000
+- **Backend Docs**: http://localhost:8000/docs
+
+---
+
+## 📚 Book Content Structure
+
+### Documentation Structure
+The book is organized into multiple comprehensive sections:
+
+- **Main Concepts (Chapters 1-12)**: Theoretical foundations, conceptual understanding, and broader perspectives on AI-native humanoid robotics
+- **Part 1: Foundations**: Introduction to Physical AI, theoretical concepts, and foundational principles
+- **Part 2: ROS 2 and Robotic Control**: Practical implementation with ROS 2, Python, and robotic systems
+- **Part 3: Advanced Applications**: Advanced Physical AI applications and research platforms
+
+### Current Chapters
+- **Introduction**: Overview of Physical AI concepts
+- **Chapters 1-5**: Theoretical foundations of AI-native humanoid robotics
+- **Part 1**: Foundations of Physical AI and embodied intelligence
+- **Part 2**: ROS 2 architecture, robotic control, and implementation
+- **Part 3**: Advanced applications and research platforms
+
+### Content Features
+- Interactive documentation
+- Code examples and implementations
+- Theoretical and practical knowledge
+- Progressive difficulty levels
+
+---
+
+## 🛠️ Development Workflow
+
+### Frontend Development
+```bash
+cd frontend
+npm start              # Development server
+npm run build          # Production build
+npm run serve          # Serve production build
+```
+
+### Backend Development
+```bash
+cd backend
+# Activate virtual environment
+source venv/bin/activate
+# Install dependencies
+pip install -r requirements.txt
+# Run tests
+python -m pytest tests/
+# Run development server
+uvicorn src.api.main:app --reload
+```
+
+### Running Tests
+```bash
+# Frontend tests
+cd frontend && npm test
+
+# Backend tests
+cd backend && python -m pytest tests/
+
+# All tests via deployment script
+./deploy.sh --skip-tests=false
+```
+
+---
+
+## 🚢 Deployment
+
+### Environment Support
+- **Development**: Local development with hot reload
+- **Staging**: Pre-production testing environment
+- **Production**: Live deployment with optimized settings
+
+### Deployment Commands
 ```bash
 # Development deployment
-./deploy.sh
+./deploy.sh --environment development
 
 # Staging deployment
 ./deploy.sh --environment staging
@@ -129,45 +229,93 @@ The project includes comprehensive deployment automation:
 ./deploy.sh --environment production
 ```
 
-## Phases Completed
+### Docker Configuration
+- Multi-container setup with Nginx reverse proxy
+- Health checks and auto-restart policies
+- Environment-specific configurations
+- Automated data ingestion pipeline
+- Neon PostgreSQL connection pooling and SSL configuration
 
-### Phase 1: Foundation
-- [x] Docusaurus site setup with basic structure
-- [x] Chapter navigation and content organization
-- [x] Basic UI/UX implementation
+---
 
-### Phase 2: Backend Integration
-- [x] FastAPI server implementation
-- [x] RAG pipeline development
-- [x] Vector database integration
-- [x] Data ingestion pipeline
+## 🧪 Testing & Quality Assurance
 
-### Phase 3: Chatbot & Interaction
-- [x] Chatbot UI component
-- [x] Selected-text hook implementation
-- [x] Context-aware Q&A functionality
+The project includes comprehensive testing:
 
-### Phase 4: Advanced Features
-- [x] Personalization system
-- [x] Urdu translation capabilities
-- [x] User preference management
+- **Backend**: PyTest with coverage reporting
+- **Frontend**: Jest with React Testing Library
+- **Integration**: End-to-end tests via deployment script
+- **Health Checks**: Built-in service monitoring
 
-### Phase 5: Infrastructure & Deployment
-- [x] Docker containerization
-- [x] CI/CD pipeline setup
-- [x] Multi-environment configuration
-- [x] Cloud deployment automation
+Run all tests:
+```bash
+./deploy.sh --skip-tests=false
+```
 
-### Phase 6: Lab Integration
-- [x] Simulated lab environment
-- [x] Humanoid robot interaction
-- [x] Capstone project integration
+---
 
-## Next Steps
+## 📁 Project Structure Details
 
-With a complete implementation in place, the project is ready for:
-1. Content expansion with full book chapters
-2. Advanced personalization algorithms
-3. Real humanoid robot integration
-4. Multi-language support beyond Urdu
-5. Advanced lab simulation features
+### Frontend Components
+- **Chatbot Interface**: Interactive AI conversation component
+- **Text Selection Hook**: Context capture from book content
+- **Personalization UI**: User settings and preferences
+- **Language Toggle**: Urdu/English translation interface
+- **Lab Simulation**: Interactive robot environments
+
+### Backend Services
+- **RAG Pipeline**: Content retrieval and generation
+- **Data Ingestion**: Book content processing and storage
+- **Vector Database**: Qdrant integration for semantic search
+- **Neon PostgreSQL**: Cloud-hosted PostgreSQL with connection pooling
+- **Authentication**: User management and preferences
+- **Translation Service**: Multilingual content delivery
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Make your changes
+4. Run tests (`./deploy.sh --skip-tests=false`)
+5. Commit your changes (`git commit -m 'Add amazing feature'`)
+6. Push to the branch (`git push origin feature/amazing-feature`)
+7. Open a Pull Request
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+## 📞 Support & Contact
+
+- **Developer**: Ghulam Mustafa
+- **Email**: ghulammustafa119@gmail.com
+- **WhatsApp**: +92 315-2628009
+- **GitHub**: [@ghulammustafa119](https://github.com/ghulammustafa119)
+
+---
+
+## 🏆 Hackathon Submission
+
+This project was created for the **Physical AI Hackathon** and includes:
+
+- ✅ Complete full-stack implementation
+- ✅ Interactive AI chatbot with RAG
+- ✅ 12 comprehensive book chapters
+- ✅ Multilingual support (Urdu/English)
+- ✅ Personalization system
+- ✅ Lab simulation environments
+- ✅ Docker-based deployment
+- ✅ CI/CD pipeline
+- ✅ Complete documentation
+
+### Live Demo
+- **Published Book**: https://physicalai-book.onrender.com
+
+### Demo Video
+- **90-Second Demo Script**: [demo-script.md](demo-script.md)

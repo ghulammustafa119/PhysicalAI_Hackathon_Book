@@ -3,7 +3,8 @@
     "allow": [
       "Bash(mkdir:*)",
       "WebSearch",
-      "Bash(.specify/scripts/bash/create-phr.sh:*)"
+      "Bash(.specify/scripts/bash/create-phr.sh:*)",
+      "Bash(curl -s https://raw.githubusercontent.com/panaversity/ai-native-software-development/main/.claude/skills/quiz-generator/references/bias-detection-checklist.md -o .claude/skills/quiz-generator/references/bias-detection-checklist.md)"
     ],
     "deny": [],
     "ask": []
